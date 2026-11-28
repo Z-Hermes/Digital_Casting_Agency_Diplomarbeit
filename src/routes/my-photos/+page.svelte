@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.my_photos_title()} | HD Studios</title>
+	<title>{m.myphotos_title()} | HD Studios</title>
 </svelte:head>
 
 <div class="mx-auto max-w-[900px] px-5 py-10 text-[#f2f2f0] md:px-10">

@@ -445,3 +445,203 @@
 
 					{#if data.languages.length > 0}
 						<p class="mt-5 text-[14px] text-[#8a8f8c]">{m.profile_languages()}</p>
+						<div class="mt-2 flex flex-wrap gap-2">
+							{#each data.languages as lang}
+								<span class="rounded-full bg-[#1b201d] px-3 py-1 text-[13px]">{lang}</span>
+							{/each}
+						</div>
+					{/if}
+
+					{#if lines(data.profile.awards).length > 0}
+						<p class="mt-5 text-[14px] text-[#8a8f8c]">{m.profile_awards()}</p>
+						<ul class="mt-2 flex flex-col gap-1.5">
+							{#each lines(data.profile.awards) as award}
+								<li class="text-[15px] text-[#c7cdc9]">🏆 {award}</li>
+							{/each}
+						</ul>
+					{/if}
+
+					{#if editing}
+						<p class="mt-4 text-[13px] text-[#8a8f8c]">
+							{m.profile_change_values()} <a href="/user/{data.profile.username}/edit" class="text-[#35c9b8] hover:underline">{m.profile_edit_info()}</a>.
+						</p>
+					{/if}
+
+				<!-- ----- credits ----- -->
+				{:else if key === 'credits'}
+					<h2 class="text-[26px]">{m.profile_credits()}</h2>
+					{#if data.credits.length > 0}
+						<div class="mt-4 divide-y divide-[#2e332f] rounded-[15px] border border-[#2e332f] bg-[#1b201d]">
+							{#each data.credits as credit}
+								<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3">
+									<span class="w-12 shrink-0 text-[14px] text-[#8a8f8c]">{credit.year ?? '—'}</span>
+									<span class="text-[16px]">{credit.title}</span>
+									{#if credit.role_name}<span class="text-[14px] text-[#a9b0ab]">{m.common_as_role({ role: credit.role_name })}</span>{/if}
+								</div>
+							{/each}
+						</div>
+					{:else}
+						<p class="mt-3 text-[#8a8f8c]">{m.profile_no_credits()}</p>
+					{/if}
+
+				<!-- ----- director / producer: films ----- -->
+				{:else if key === 'films'}
+					<h2 class="text-[26px]">{m.profile_films()}</h2>
+					{#if data.films.length > 0}
+						<div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+							{#each data.films as film}
+								{@const filmStage = getStage(film.stage)}
+								<a
+									href="/films/{film.id}"
+									class="overflow-hidden rounded-[15px] border border-[#2a302d] bg-[#1b201d] transition-colors hover:border-[#35c9b8]"
+								>
+									{#if film.poster_url}
+										<img src={film.poster_url} alt={film.title} class="h-[160px] w-full object-cover" />
+									{/if}
+									<div class="p-3">
+										<p class="text-[15px]">{film.title} {#if film.year}({film.year}){/if}</p>
+										{#if filmStage}
+											<span class="mt-2 inline-block rounded-full border px-2.5 py-0.5 text-[12px] leading-none {filmStage.color}">
+												{filmStage.badge}
+											</span>
+										{/if}
+									</div>
+								</a>
+							{/each}
+						</div>
+					{:else}
+						<p class="mt-3 text-[#8a8f8c]">{m.profile_no_films()}</p>
+					{/if}
+
+				<!-- ----- director / producer: open casting calls ----- -->
+				{:else if key === 'jobs'}
+					<h2 class="text-[26px]">{m.profile_casting_calls()}</h2>
+					{#if data.jobs.length > 0}
+						<div class="mt-4 grid gap-4 sm:grid-cols-2">
+							{#each data.jobs as job}
+								<div class="rounded-[15px] border border-[#2a302d] bg-[#1b201d] p-4">
+									<p class="text-[16px]">{job.title}</p>
+									<p class="mt-1 text-[13px] text-[#8a8f8c]">
+										{jobTypeLabels[job.production_type] ?? job.production_type}{#if job.city} · {job.city}{/if}
+									</p>
+									{#if job.deadline}
+										<p class="mt-1 text-[13px] text-[#8a8f8c]">{m.profile_apply_until({ date: formatDate(job.deadline) })}</p>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{:else}
+						<p class="mt-3 text-[#8a8f8c]">{m.profile_no_casting_calls()}</p>
+					{/if}
+
+				<!-- ----- photos without a section (older uploads) ----- -->
+				{:else if key === 'photos'}
+					<h2 class="text-[26px]">{m.profile_photos()}</h2>
+					<div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+						{#each data.media as item (item.id)}
+							<div class="relative">
+								<button
+									type="button"
+									onclick={() => openPhotos(legacyPhotoUrls, legacyPhotoUrls.indexOf(item.url))}
+									class="block w-full cursor-zoom-in overflow-hidden rounded-[15px]"
+									aria-label={m.common_open_photo()}
+								>
+									<img
+										src={item.url}
+										alt=""
+										class="aspect-square w-full object-cover transition-transform duration-300 hover:scale-105"
+									/>
+								</button>
+
+								{#if editing}
+									<form
+										method="POST"
+										action="?/deletePhoto"
+										use:enhance
+										class="absolute top-2 right-2"
+										onsubmit={(event) => {
+											if (!confirm(m.common_confirm_delete_photo())) event.preventDefault();
+										}}
+									>
+										<input type="hidden" name="photoId" value={item.id} />
+										<button aria-label={m.common_delete_photo()} class="cursor-pointer rounded-full bg-black/70 px-2.5 py-1 text-[13px] text-white hover:bg-[#e05a5a]">
+											✕
+										</button>
+									</form>
+								{/if}
+							</div>
+						{/each}
+					</div>
+
+				<!-- ----- self-tape videos (from /my-videos) ----- -->
+				{:else if key === 'videos'}
+					<h2 class="text-[26px]">{m.profile_videos()}</h2>
+					<div class="mt-4 grid gap-4 sm:grid-cols-2">
+						{#each data.videos as video (video.id)}
+							<div class="relative">
+								<!-- svelte-ignore a11y_media_has_caption -->
+								<video
+									src={video.url}
+									controls
+									preload="metadata"
+									playsinline
+									class="aspect-video w-full rounded-[15px] border border-[#2e332f] bg-black"
+								></video>
+
+								{#if editing}
+									<form
+										method="POST"
+										action="?/deletePhoto"
+										use:enhance
+										class="absolute top-2 right-2"
+										onsubmit={(event) => {
+											if (!confirm(m.common_confirm_delete_video())) event.preventDefault();
+										}}
+									>
+										<input type="hidden" name="photoId" value={video.id} />
+										<button aria-label={m.common_delete_video()} class="cursor-pointer rounded-full bg-black/70 px-2.5 py-1 text-[13px] text-white hover:bg-[#e05a5a]">
+											✕
+										</button>
+									</form>
+								{/if}
+							</div>
+						{/each}
+					</div>
+					{#if editing}
+						<p class="mt-3 text-[13px] text-[#8a8f8c]">
+							{m.profile_upload_videos_on()} <a href="/my-videos" class="text-[#35c9b8] hover:underline">{m.myvideos_title()}</a>.
+						</p>
+					{/if}
+				{/if}
+			</section>
+		{/if}
+	{/each}
+
+	<!-- ===================== ADD SECTION (edit mode) ===================== -->
+	{#if editing}
+		<form
+			method="POST"
+			action="?/addSection"
+			use:enhance
+			class="mt-12 rounded-[15px] border border-dashed border-[#2e332f] p-5 md:p-6"
+		>
+			<h2 class="text-[20px]">{m.profile_add_section()}</h2>
+			<p class="mt-1 text-[14px] text-[#8a8f8c]">
+				{m.profile_add_section_hint()}
+			</p>
+			<div class="mt-4 flex flex-col gap-3 sm:flex-row">
+				<select name="type" aria-label={m.section_type_label()} class="{field} sm:w-40">
+					<option value="text">{m.section_type_text()}</option>
+					<option value="list">{m.section_type_list()}</option>
+					<option value="gallery">{m.section_type_gallery()}</option>
+				</select>
+				<input name="title" required maxlength="80" placeholder={m.profile_section_title_ph()} aria-label={m.section_title_label()} class={field} />
+				<button class="{smallButton} shrink-0 bg-[#35c9b8] font-medium text-[#101413] hover:bg-[#5fd8ca]">
+					{m.profile_add_button()}
+				</button>
+			</div>
+		</form>
+	{/if}
+
+	<Lightbox photos={viewer.photos} bind:index={viewer.index} />
+</div>

@@ -37,7 +37,7 @@
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
 		role="dialog"
 		aria-modal="true"
-		aria-label={m.lightbox_lable()}
+		aria-label={m.lightbox_label()}
 	>
 		<!-- click next to the photo = close -->
 		<button type="button" class="absolute inset-0 cursor-zoom-out" aria-label="{m.common_close()}" onclick={close}></button>

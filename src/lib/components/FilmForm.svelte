@@ -128,7 +128,7 @@
 			href={cancelHref}
 			class="rounded-lg border border-white/20 px-6 py-3 text-[#e4e6e4] transition hover:border-white/40"
 		>
-			{m.common_add_photos_cancel()}
+			{m.common_cancel()}
 		</a>
 	</div>
 </form>

@@ -93,7 +93,7 @@
 							use:enhance
 							class="absolute top-2 right-2"
 							onsubmit={(event) => {
-								if (!confirm({m.common_confirm_delete_photo()})) event.preventDefault();
+								if (!confirm(m.common_confirm_delete_photo())) event.preventDefault();
 							}}
 						>
 							<input type="hidden" name="photoId" value={photo.id} />
