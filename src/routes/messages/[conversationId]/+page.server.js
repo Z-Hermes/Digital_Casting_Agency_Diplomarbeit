@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { db } from '$lib/server/database.js';
-
+import { calculateCompatibility } from '$lib/server/scoring.js';
 export async function load({ params, locals }) {
   if (!locals.user) {
     throw redirect(303, '/login');
@@ -24,17 +24,24 @@ export async function load({ params, locals }) {
     throw error(404, 'Conversation not found');
   }
 
-  // Applications also need the film title and the actor's profile data.
   const [messages] = await db.execute(
-    `SELECT m.id, m.sender_id, m.recipient_id, m.body, m.type, m.subject, m.status, m.film_id, m.created_at,
+    `SELECT m.id, m.sender_id, m.recipient_id, m.body, m.type, m.subject, m.status, m.film_id, m.job_id, m.created_at,
             f.title        AS film_title,
+            j.title        AS job_title,
+            COALESCE(j.wanted_gender, f.wanted_gender)   AS wanted_gender,
+            COALESCE(j.wanted_age_min, f.wanted_age_min) AS wanted_age_min,
+            COALESCE(j.wanted_age_max, f.wanted_age_max) AS wanted_age_max,
+            COALESCE(j.city, f.city)                     AS job_city,
             u.username     AS sender_username,
             u.name         AS sender_name,
             u.avatar_url   AS sender_avatar,
             ap.city        AS sender_city,
+            ap.gender      AS sender_gender,
+            ap.birth_date  AS sender_birth_date,
             ap.availability AS sender_availability
      FROM messages m
      LEFT JOIN films f           ON f.id = m.film_id
+     LEFT JOIN jobs j            ON j.id = m.job_id
      LEFT JOIN users u           ON u.id = m.sender_id
      LEFT JOIN actor_profiles ap ON ap.user_id = m.sender_id
      WHERE m.conversation_id = ?
@@ -50,15 +57,32 @@ export async function load({ params, locals }) {
     [conversationId, userId]
   );
 
+	const enrichedMessages = messages.map((msg) => {
+		const isReviewer = msg.recipient_id === userId && locals.user.role !== 'actor';
+
+		if (msg.type === 'application' && isReviewer && msg.sender_gender && msg.sender_birth_date) {
+			const actorData = {
+				gender: msg.sender_gender,
+				birth_date: msg.sender_birth_date,
+				city: msg.sender_city
+			};
+			const jobData = {
+				wanted_gender: msg.wanted_gender || 'any',
+				wanted_age_min: msg.wanted_age_min,
+				wanted_age_max: msg.wanted_age_max,
+				city: msg.job_city
+			};
+			return { ...msg, compatibilityScore: calculateCompatibility(actorData, jobData) };
+		}
+		return msg;
+	});
+
   return {
     conversation,
-    messages,
+    messages: enrichedMessages, 
     currentUserId: userId
   };
 }
-
-// Accept or decline an application / invitation.
-// Only the RECIPIENT of the message may answer, and only while it is pending.
 async function respond({ request, params, locals }, newStatus) {
   if (!locals.user) {
     throw redirect(303, '/login');
@@ -98,8 +122,6 @@ async function respond({ request, params, locals }, newStatus) {
     [newStatus, msg.id]
   );
 
-  // A 'notice' is only shown to the person who receives it (the one who
-  // answered does not see it, see the load function above).
   const title = msg.film_title ?? msg.job_title;
   const verb = newStatus === 'accepted' ? 'accepted' : 'declined';
   const text =
@@ -132,7 +154,6 @@ export const actions = {
     const conversationId = params.conversationId;
     const userId = locals.user.id;
 
-    // only members of the conversation may write into it
     const [convRows] = await db.execute(
       `SELECT user_one_id, user_two_id FROM conversations
        WHERE id = ? AND (user_one_id = ? OR user_two_id = ?)`,
