@@ -85,6 +85,7 @@
 						class="w-full rounded-lg border border-white/10 bg-[#162322] px-4 py-3 text-white outline-none transition placeholder:text-gray-400 focus:border-teal-400"
 					/>
 
+<<<<<<< HEAD
 					 <div class="pt-1 text-right">
 						<a
 							href="/reset-password"
@@ -93,6 +94,9 @@
 							{m.login_forgot()}
 						</a>
 					 </div> 
+=======
+					
+>>>>>>> 35a18832e310833a1415801ece6fd27844924829
 
 					<button
 						type="submit"

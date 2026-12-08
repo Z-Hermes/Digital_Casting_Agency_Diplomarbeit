@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-<title>{m.filmedit_title({ title: data.film.title })} | HD Studios</title>
+	<title>{m.filmedit_title({ title: data.film.title })} | HD Studios</title>
 </svelte:head>
 
 <div class="mx-auto max-w-[720px] px-5 py-8 text-[#f2f2f0] md:px-10">

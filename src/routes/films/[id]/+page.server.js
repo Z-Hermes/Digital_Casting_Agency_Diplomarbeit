@@ -2,9 +2,17 @@ import { fail, redirect } from '@sveltejs/kit';
 import { db } from '$lib/server/database.js';
 
 export async function load({ params, locals }) {
-  const [filmRows] = await db.execute('SELECT * FROM films WHERE id = ? AND published = 1', [params.id]);
+  const [filmRows] = await db.execute(
+    `SELECT f.*,
+            u.name AS producer_name,
+            u.username AS producer_username,
+            u.role AS producer_role
+     FROM films f
+     LEFT JOIN users u ON u.id = f.producer_id
+     WHERE f.id = ? AND f.published = 1`,
+    [params.id]
+  );
   const film = filmRows[0];
-
   if (!film) {
     throw redirect(303, '/films');
   }

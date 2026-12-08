@@ -28,7 +28,7 @@
 					href="/messages/{conv.id}"
 					class="flex items-center justify-between rounded-[15px] border border-[#2a302d] bg-[#1b201d] px-5 py-4 transition hover:border-teal-400"
 				>
-					<div>
+					<div class="min-w-0 flex-1">
 						<p class="text-[18px]">
 							{conv.other_name}
 							{#if conv.unread_count > 0}
