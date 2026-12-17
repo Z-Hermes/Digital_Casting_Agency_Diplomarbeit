@@ -1,7 +1,7 @@
 <script>
     import { enhance } from '$app/forms';
     import { m } from '$lib/paraglide/messages.js';
-
+    import PasswordInput from '$lib/components/PasswordInput.svelte';
     let { form } = $props();
 
     let username = $state('');
@@ -102,14 +102,7 @@
 						class="w-full rounded-lg border border-white/10 bg-[#162322] px-4 py-3 text-white outline-none transition placeholder:text-gray-400 focus:border-teal-400"
 					/>
 
-					<input
-						name="password"
-						type="password"
-						bind:value={password}
-						required
-						placeholder={m.register_password_ph()}
-						class="w-full rounded-lg border border-white/10 bg-[#162322] px-4 py-3 text-white outline-none transition placeholder:text-gray-400 focus:border-teal-400"
-					/>
+										<PasswordInput bind:value={password} placeholder={m.register_password_ph()} autocomplete="new-password" />
 
 					<div class="relative">
 						<select
