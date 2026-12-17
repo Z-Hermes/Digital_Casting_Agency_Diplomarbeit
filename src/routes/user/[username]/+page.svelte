@@ -263,6 +263,16 @@
 						{m.profile_edit_sections()}
 					</button>
 				{/if}
+				
+				<!-- log out (only the owner sees this) -->
+				<form method="POST" action="/logout" class="mt-3">
+					<button
+						type="submit"
+						class="w-full cursor-pointer rounded-lg border border-[#f2a541]/45 bg-[#f2a541]/10 px-4 py-2 text-[14px] text-[#f5c77a] transition-colors hover:bg-[#f2a541]/20"
+					>
+						{m.nav_logout()}
+					</button>
+				</form>
 			{/if}
 		</div>
 

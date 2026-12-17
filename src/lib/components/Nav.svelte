@@ -50,16 +50,8 @@
 					<a href="/admin/actors" onclick={close} class="text-[#35c9b8] hover:underline">{m.nav_admin()}</a>
 				{/if}
 
-				{#if user}
-					<form method="POST" action="/logout">
-						<button
-							type="submit"
-							class="cursor-pointer rounded-full bg-[#084a43] px-5 py-1.5 text-[#8fcfc4] hover:text-[#35c9b8] md:px-4 md:py-1 lg:px-5 lg:py-1.5"
-						>
-							{m.nav_logout()}
-						</button>
-					</form>
-				{:else}
+				<!-- logged in users log out on their own profile page -->
+				{#if !user}
 					<a
 						href="/login"
 						onclick={close}
