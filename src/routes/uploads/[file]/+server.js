@@ -1,9 +1,12 @@
 import { error } from '@sveltejs/kit';
-import { readFile, stat } from 'fs/promises';
+import { stat } from 'fs/promises';
+import { db } from '$lib/server/database.js';
 import { createReadStream } from 'fs';
 import { Readable } from 'stream';
 import path from 'path';
-import { UPLOAD_DIR } from '$lib/server/uploads.js';
+
+// Nur für Videos gebraucht (Bilder kommen jetzt aus der DB)
+const UPLOAD_DIR = path.resolve('uploads');
 
 const CONTENT_TYPES = {
 	jpg: 'image/jpeg',
@@ -22,26 +25,25 @@ export async function GET({ params, request }) {
 	}
 
 	const ext = match[1];
-	const filePath = path.join(UPLOAD_DIR, params.file);
 	const contentType = CONTENT_TYPES[ext];
 
-	// ---- pictures: unchanged ----
+	// ---- pictures: now served from database ----
 	if (ext === 'jpg' || ext === 'png' || ext === 'webp') {
-		try {
-			const file = await readFile(filePath);
-			return new Response(file, {
-				headers: {
-					'Content-Type': contentType,
-					'Cache-Control': 'public, max-age=31536000, immutable'
-				}
-			});
-		} catch {
-			error(404, 'Not found');
-		}
+		const id = params.file.replace(`.${ext}`, '');
+		const [rows] = await db.execute('SELECT data, mime FROM media_files WHERE id = ?', [id]);
+		if (!rows.length) error(404, 'Not found');
+
+		return new Response(rows[0].data, {
+			headers: {
+				'Content-Type': rows[0].mime,
+				'Cache-Control': 'public, max-age=31536000, immutable'
+			}
+		});
 	}
 
-	// ---- videos: support "Range" requests so seeking works
-	// (Safari / iPhone refuses to play videos without them) ----
+	// ---- videos: support "Range" requests so seeking works ----
+	const filePath = path.join(UPLOAD_DIR, params.file);  // ✅ erst hier, nur für Videos
+
 	let size;
 	try {
 		({ size } = await stat(filePath));
@@ -56,7 +58,7 @@ export async function GET({ params, request }) {
 	const range = request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/);
 	if (range && (range[1] !== '' || range[2] !== '')) {
 		if (range[1] === '') {
-			start = Math.max(0, size - Number(range[2])); // last N bytes
+			start = Math.max(0, size - Number(range[2]));
 		} else {
 			start = Number(range[1]);
 			if (range[2] !== '') end = Math.min(Number(range[2]), size - 1);
