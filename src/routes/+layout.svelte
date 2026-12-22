@@ -28,7 +28,7 @@
 		{@render children()}
 	</main>
 
-	{#if showNav}
+	{#if !isAuth}
 		<Footer />
 	{/if}
 </div>
