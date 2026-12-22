@@ -6,8 +6,25 @@
 	import ProfileSection from '$lib/components/ProfileSection.svelte';
 	import { getStage, formatDate } from '$lib/filmStages.js';
 	import { m } from '$lib/paraglide/messages.js';
+	import { afterNavigate } from '$app/navigation';
 
 	let { data, form } = $props();
+
+
+	// ===== back button =====
+	// true when we got here by clicking inside the site (so there is a page to go back to)
+	let cameFromSite = $state(false);
+	afterNavigate(({ from }) => {
+		cameFromSite = !!from;
+	});
+
+	function goBack(e) {
+		if (cameFromSite) {
+			e.preventDefault(); // don't follow the link…
+			history.back(); // …go back instead, filters and scroll stay
+		}
+		// otherwise the normal link (href) is used
+	}
 
 	const statusLabels = {
 		available: m.status_available(),
@@ -180,6 +197,13 @@
 </svelte:head>
 
 <div class="mx-auto max-w-[1000px] px-5 py-10 text-[#f2f2f0] md:px-10">
+	<a
+		href={isActor ? '/actors' : '/'}
+		onclick={goBack}
+		class="mb-6 inline-flex items-center gap-1 rounded-full border border-[#2e332f] px-4 py-1.5 text-[15px] text-[#c7cdc9] transition-colors hover:border-[#35c9b8] hover:text-[#35c9b8]"
+	>
+		{m.profile_back()}
+	</a>
 	<!-- ===================== HEADER (always at the top) ===================== -->
 	<div class="flex flex-col gap-8 md:flex-row">
 		<!-- Photo + status + owner buttons -->
