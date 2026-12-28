@@ -29,7 +29,7 @@
 	</main>
 
 	{#if !isAuth}
-		<Footer />
+		<Footer user={data.user} />
 	{/if}
 </div>
 
