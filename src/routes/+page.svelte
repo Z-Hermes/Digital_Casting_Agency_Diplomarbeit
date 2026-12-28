@@ -5,6 +5,12 @@
 
 	// featured actors come from +page.server.js (most bookings first)
    	let { data } = $props();
+	
+	// button styles for the "New to HD Studios" box
+	const primaryBtn =
+		'rounded-xl bg-[linear-gradient(135deg,#22b3a3_0%,#0e8577_55%,#0b6a60_100%)] px-5 py-2.5 text-[16px] text-[#effffc] shadow-[0_8px_24px_rgba(53,201,184,0.35)] transition hover:brightness-110';
+	const glassBtn =
+		'rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-[16px] text-[#f2f2f0] backdrop-blur transition hover:bg-white/20';
 </script>
 
 <!--
@@ -32,6 +38,42 @@
 		</p>
 	</div>
 </section>
+
+
+<!-- ===== NEW TO HD STUDIOS (only for new / empty accounts) ===== -->
+{#if data.welcome}
+	<section class="mx-3 md:mx-10 lg:mx-16 xl:mx-auto xl:max-w-[1140px]">
+		<div class="relative overflow-hidden rounded-[18px] border border-[#5fd8ca]/20 bg-[linear-gradient(115deg,#052e2a_0%,#0a5a52_40%,#0d6d62_60%,#08483f_80%,#052e2a_100%)] px-6 py-7 shadow-[0_22px_48px_rgba(0,0,0,0.45),0_0_50px_rgba(53,201,184,0.12)] md:flex md:items-center md:justify-between md:gap-8 md:px-10">
+			<!-- soft light spot top left -->
+			<div class="pointer-events-none absolute -top-24 -left-20 h-64 w-96 rounded-full bg-[#5fd8ca]/20 blur-3xl"></div>
+
+			<div class="relative">
+				<h2 class="text-[24px] lg:text-[30px]">{m.welcome_title()}</h2>
+				<p class="mt-2 max-w-[560px] text-[16px] leading-relaxed text-[#c5e8e2] lg:text-[18px]">
+					{#if data.welcome === 'actor'}
+						{m.welcome_actor_text()}
+					{:else if data.welcome === 'maker'}
+						{m.welcome_maker_text()}
+					{:else}
+						{m.welcome_guest_text()}
+					{/if}
+				</p>
+			</div>
+
+			<div class="relative mt-5 flex flex-wrap gap-3 md:mt-0 md:shrink-0">
+				{#if data.welcome === 'actor'}
+					<a href="/my-photos" class={primaryBtn}>{m.welcome_actor_photos()}</a>
+					<a href="/my-videos" class={glassBtn}>{m.welcome_actor_video()}</a>
+				{:else if data.welcome === 'maker'}
+					<a href="/films/new" class={primaryBtn}>{m.welcome_maker_btn()}</a>
+				{:else}
+					<a href="/foryoupage" class={primaryBtn}>{m.welcome_guest_btn()}</a>
+					<a href="/actors" class={glassBtn}>{m.welcome_browse_actors()}</a>
+				{/if}
+			</div>
+		</div>
+	</section>
+{/if}
 
 <!-- ===== FEATURED ACTORS ===== -->
 <section class="pt-8 pb-11">
